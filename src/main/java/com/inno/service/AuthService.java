@@ -1,18 +1,13 @@
 package com.inno.service;
 
-import com.inno.service.client.UserServiceClient;
-import com.inno.service.exception.UserServiceException;
-import com.inno.repository.CredentialRepository;
 import com.inno.repository.model.Credential;
 import com.inno.repository.model.Role;
-import com.inno.service.dto.CreateUserRequest;
 import com.inno.service.dto.LoginDtoRequest;
 import com.inno.service.dto.RefreshDtoRequest;
 import com.inno.service.dto.RegisterDtoRequest;
+import com.inno.service.dto.RegisterDtoResponse;
 import com.inno.service.dto.TokenDtoResponse;
-import com.inno.service.dto.UserDtoResponse;
 import com.inno.service.exception.AuthException;
-import com.inno.service.exception.NotFoundException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -20,8 +15,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 import static com.inno.service.exception.ExceptionErrorCodes.AUTHENTICATION_FAILED;
-import static com.inno.service.exception.ExceptionErrorCodes.CREDENTIAL_NOT_FOUND;
 
 @Service
 public class AuthService {
@@ -29,48 +25,45 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
-    private final CredentialRepository credentialRepository;
-    private final UserServiceClient userServiceClient;
+    private final CredentialService credentialService;
 
-    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, RefreshTokenService refreshTokenService, PasswordEncoder passwordEncoder, CredentialRepository credentialRepository, UserServiceClient userServiceClient) {
+    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, RefreshTokenService refreshTokenService, PasswordEncoder passwordEncoder, CredentialService credentialService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
         this.passwordEncoder = passwordEncoder;
-        this.credentialRepository = credentialRepository;
-        this.userServiceClient = userServiceClient;
+        this.credentialService = credentialService;
     }
 
     @Transactional
-    public TokenDtoResponse register(RegisterDtoRequest request) throws UserServiceException {
+    public RegisterDtoResponse register(RegisterDtoRequest request) {
 
-        if (credentialRepository.existsByUsername(request.username())) {
-            throw new AuthException(String.format(AUTHENTICATION_FAILED.getErrorMessage(), "Username already exists"));
+        if (credentialService.existsByUsername(request.username())) {
+            throw new AuthException(
+                    String.format(
+                            AUTHENTICATION_FAILED.getErrorMessage(),
+                            "Username already exists"
+                    )
+            );
         }
 
-        String serviceAccessToken = jwtService.generateServiceAccessToken();
-
-        UserDtoResponse user = userServiceClient.createUser(
-                    new CreateUserRequest(
-                            request.name(),
-                            request.surname(),
-                            request.birthDate(),
-                            request.email(),
-                            request.active()), serviceAccessToken);
+        UUID userId = UUID.randomUUID();
 
         Credential credential = new Credential(
-                user.id(),
+                userId,
                 request.username(),
                 passwordEncoder.encode(request.password()),
                 Role.USER
         );
 
-        credentialRepository.save(credential);
+        credentialService.save(credential);
 
-        String accessToken = jwtService.generateAccessToken(credential);
-        String refreshToken = refreshTokenService.create(user.id());
+        String serviceAccessToken = jwtService.generateServiceAccessToken();
 
-        return new TokenDtoResponse(accessToken, refreshToken);
+        return new RegisterDtoResponse(
+                userId,
+                serviceAccessToken
+        );
     }
 
     public TokenDtoResponse login(LoginDtoRequest request) {
@@ -91,12 +84,11 @@ public class AuthService {
 
 
     public TokenDtoResponse refresh(RefreshDtoRequest request) {
-        Long userId = refreshTokenService.validateAndGetUserId(
+        UUID userId = refreshTokenService.validateAndGetUserId(
                 request.refreshToken()
         );
 
-        Credential credential = credentialRepository.findByUserId(userId).orElseThrow(
-                () -> new NotFoundException(String.format(CREDENTIAL_NOT_FOUND.getErrorMessage(), userId)));
+        Credential credential = credentialService.findByUserId(userId);
 
         String accessToken = jwtService.generateAccessToken(credential);
         String refreshToken = refreshTokenService.rotate(

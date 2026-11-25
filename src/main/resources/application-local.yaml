@@ -10,7 +10,3 @@ jwt:
   public-key: ${JWT_PUBLIC_KEY_PATH}
   ttl: 15m
   refresh-ttl: 15d
-
-services:
-  user-service:
-    url: ${USER_SERVICE_URL}

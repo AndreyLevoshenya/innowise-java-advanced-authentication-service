@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.UUID;
 
 import static com.inno.service.exception.ExceptionErrorCodes.AUTHENTICATION_FAILED;
 
@@ -37,7 +38,7 @@ public class RefreshTokenService {
     }
 
     @Transactional
-    public String create(Long userId) {
+    public String create(UUID userId) {
         String rawToken = generateToken();
 
         RefreshToken refreshToken = new RefreshToken(
@@ -52,14 +53,14 @@ public class RefreshTokenService {
     }
 
     @Transactional(readOnly = true)
-    public Long validateAndGetUserId(String rawToken) {
+    public UUID validateAndGetUserId(String rawToken) {
         RefreshToken refreshToken = findValidToken(rawToken);
 
         return refreshToken.getUserId();
     }
 
     @Transactional
-    public String rotate(String rawToken, Long userId) {
+    public String rotate(String rawToken, UUID userId) {
         RefreshToken currentToken = findValidToken(rawToken);
 
         if (!currentToken.getUserId().equals(userId)) {

@@ -2,7 +2,6 @@ package com.inno.controller.exception;
 
 import com.inno.service.exception.AuthException;
 import com.inno.service.exception.NotFoundException;
-import com.inno.service.exception.UserServiceException;
 import jakarta.validation.ValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,18 +59,6 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AuthException.class)
     public ResponseEntity<Object> handleValidationException(AuthException e) {
-        HttpStatus status = HttpStatus.UNAUTHORIZED;
-        ApiException apiException = new ApiException(
-                AUTHENTICATION_FAILED.getErrorCode(),
-                e.getLocalizedMessage(),
-                status,
-                LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
-        );
-        return new ResponseEntity<>(apiException, status);
-    }
-
-    @ExceptionHandler(UserServiceException.class)
-    public ResponseEntity<Object> handleUserServiceException(UserServiceException e) {
         HttpStatus status = HttpStatus.UNAUTHORIZED;
         ApiException apiException = new ApiException(
                 AUTHENTICATION_FAILED.getErrorCode(),

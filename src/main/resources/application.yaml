@@ -10,11 +10,14 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: ${JWT_PUBLIC_KEY_PATH}
+
 jwt:
   private-key: ${JWT_PRIVATE_KEY_PATH}
   public-key: ${JWT_PUBLIC_KEY_PATH}
   ttl: 15m
   refresh-ttl: 15d
-
-user-service:
-  url: ${USER_SERVICE_URL}

@@ -12,13 +12,14 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "credentials")
 public class Credential extends BaseEntity<Long> implements UserDetails {
 
     @Column(name = "user_id", unique = true, nullable = false)
-    private Long userId;
+    private UUID userId;
 
     @Column(name = "username", unique = true, nullable = false)
     private String username;
@@ -33,7 +34,7 @@ public class Credential extends BaseEntity<Long> implements UserDetails {
     public Credential() {
     }
 
-    public Credential(Long userId, String username, String passwordHash, Role role) {
+    public Credential(UUID userId, String username, String passwordHash, Role role) {
         this.userId = userId;
         this.username = username;
         this.passwordHash = passwordHash;
@@ -55,7 +56,7 @@ public class Credential extends BaseEntity<Long> implements UserDetails {
         return username;
     }
 
-    public Long getUserId() {
+    public UUID getUserId() {
         return userId;
     }
 

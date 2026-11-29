@@ -28,9 +28,7 @@ public class InternalCredentialsController {
     }
 
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteCredentials(
-            @PathVariable UUID userId
-    ) {
+    public ResponseEntity<Void> deleteCredentials(@PathVariable UUID userId) {
         credentialService.deleteByUserId(userId);
 
         return ResponseEntity.noContent().build();

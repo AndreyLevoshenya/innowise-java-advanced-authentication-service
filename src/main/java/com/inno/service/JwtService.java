@@ -69,7 +69,7 @@ public class JwtService {
                 .compact();
     }
 
-    public String generateServiceAccessToken() {
+    public String generateServiceAccessToken(String subject) {
         Instant now = Instant.now();
 
         Map<String, Object> claims = new HashMap<>();
@@ -82,7 +82,7 @@ public class JwtService {
 
         return Jwts.builder()
                 .claims(claims)
-                .subject("auth-service")
+                .subject(subject)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(SERVICE_TTL)))
                 .signWith(privateKey, Jwts.SIG.RS256)

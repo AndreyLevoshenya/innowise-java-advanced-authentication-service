@@ -2,11 +2,7 @@ package com.inno.service;
 
 import com.inno.repository.model.Credential;
 import com.inno.repository.model.Role;
-import com.inno.service.dto.LoginDtoRequest;
-import com.inno.service.dto.RefreshDtoRequest;
-import com.inno.service.dto.RegisterDtoRequest;
-import com.inno.service.dto.RegisterDtoResponse;
-import com.inno.service.dto.TokenDtoResponse;
+import com.inno.service.dto.*;
 import com.inno.service.exception.AuthException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -58,7 +54,7 @@ public class AuthService {
 
         credentialService.save(credential);
 
-        String serviceAccessToken = jwtService.generateServiceAccessToken();
+        String serviceAccessToken = jwtService.generateServiceAccessToken(request.subject());
 
         return new RegisterDtoResponse(
                 userId,

@@ -22,6 +22,7 @@ dependencies {
     implementation libs.springboot.starter.web
     implementation libs.springboot.starter.security
     implementation libs.springboot.starter.oauth2.resource.server
+    implementation libs.springboot.starter.actuator
     implementation libs.jjwt.api
     implementation libs.mapstruct
 

@@ -10,3 +10,13 @@ jwt:
   public-key: ${JWT_PUBLIC_KEY_PATH}
   ttl: 15m
   refresh-ttl: 15d
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
